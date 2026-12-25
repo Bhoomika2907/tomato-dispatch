@@ -1,0 +1,5 @@
+package com.tomato.entity;
+
+public enum Role {
+    CUSTOMER, RESTAURANT, RIDER, ADMIN
+}
