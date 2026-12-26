@@ -28,6 +28,7 @@ public class EvalService {
     private final EntityManager entityManager;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final RiderLocationService locationService;
 
     @Transactional
     public EvalActorsResponse createActors(EvalActorsRequest request) {
@@ -39,6 +40,7 @@ public class EvalService {
         for (int i = 0; i < request.riders(); i++) {
             User user = createUser(Role.RIDER, passwordHash);
             entityManager.persist(new Rider(user.getId(), capacity));
+            locationService.record(user.getId(), randomPointNear(request.near()));
             riders.add(new EvalActorsResponse.RiderActor(user.getId(), tokenFor(user), capacity));
         }
 
