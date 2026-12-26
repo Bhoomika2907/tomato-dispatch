@@ -3,6 +3,7 @@ package com.tomato.exception;
 import com.tomato.dto.ErrorResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
@@ -14,6 +15,7 @@ import org.springframework.web.bind.MissingRequestHeaderException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.context.request.async.AsyncRequestNotUsableException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
@@ -33,7 +35,7 @@ public class GlobalExceptionHandler {
         List<ErrorResponse.FieldProblem> details = ex.getBindingResult().getFieldErrors().stream()
                 .map(e -> new ErrorResponse.FieldProblem(e.getField(), e.getDefaultMessage()))
                 .toList();
-        return ResponseEntity.badRequest()
+        return ResponseEntity.badRequest().contentType(MediaType.APPLICATION_JSON)
                 .body(ErrorResponse.of("VALIDATION_FAILED", "Some fields are invalid", details));
     }
 
@@ -82,6 +84,11 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "UNSUPPORTED_MEDIA_TYPE", "Send Content-Type: application/json");
     }
 
+    // A customer closed the live tracking page. Nobody is left to answer, so do nothing.
+    @ExceptionHandler(AsyncRequestNotUsableException.class)
+    public void handleClientLeft() {
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleEverythingElse(Exception ex) {
         log.error("Unexpected error", ex);
@@ -89,6 +96,7 @@ public class GlobalExceptionHandler {
     }
 
     private ResponseEntity<ErrorResponse> build(HttpStatus status, String code, String message) {
-        return ResponseEntity.status(status).body(ErrorResponse.of(code, message));
+        // Always JSON, even when the client asked for an event stream.
+        return ResponseEntity.status(status).contentType(MediaType.APPLICATION_JSON).body(ErrorResponse.of(code, message));
     }
 }

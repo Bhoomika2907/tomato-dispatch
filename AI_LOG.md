@@ -77,3 +77,17 @@ files and ran the tests, and I approved each commit.
 - **Known limit:** when no riders are online the worker rests, to save database
   hours. An expired offer is then cleaned up when a rider comes online, but
   accepting it late is still refused.
+
+## Segment 6: live tracking and arrival time
+- **AI helped with:** the `/track` stream (SSE), the Redis Pub/Sub messages, the
+  arrival time formula, its unit tests and the test script.
+- **Checked by Claude Code:** `scripts/test-segment6.sh`, 10 of 10 passed on my
+  Mac, also with the customer and the rider connected to different servers. The
+  scripts for segments 2 to 5 still passed.
+- **What broke:** when a customer closed the page, the app logged it as an
+  "Unexpected error", 40 times for 40 closed pages.
+- **Fix:** the error handler now treats "the client left" as normal.
+- **Decision:** a rider's ping reads only Redis. Postgres is read when the order
+  changes, and every 15 seconds in case a Pub/Sub message was lost.
+- **Known limit:** the arrival time is an estimate from straight-line distance,
+  1.3 times longer for roads, at 25 km/h. It does not know about traffic.

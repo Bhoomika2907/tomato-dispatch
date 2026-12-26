@@ -7,6 +7,7 @@ import com.tomato.dto.GeoPoint;
 import com.tomato.dto.OrderResponse;
 import com.tomato.entity.*;
 import com.tomato.exception.ApiException;
+import com.tomato.realtime.OrderChangedEvent;
 import com.tomato.repository.OrderEventRepository;
 import com.tomato.repository.OrderRepository;
 import com.tomato.repository.RestaurantRepository;
@@ -101,6 +102,7 @@ public class OrderService {
 
         order.moveTo(target);
         orderEventRepository.save(new OrderEvent(orderId, current, target, actor.id(), actor.role().name()));
+        events.publishEvent(new OrderChangedEvent(orderId));
         if (target == OrderStatus.READY) {
             events.publishEvent(new OrderReadyEvent(orderId));
         }

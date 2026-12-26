@@ -6,10 +6,12 @@ import com.tomato.entity.OfferStatus;
 import com.tomato.entity.Order;
 import com.tomato.entity.OrderStatus;
 import com.tomato.exception.ApiException;
+import com.tomato.realtime.OrderChangedEvent;
 import com.tomato.repository.OfferRepository;
 import com.tomato.repository.OrderRepository;
 import com.tomato.repository.RiderRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,6 +35,7 @@ public class OfferService {
     private final OfferRepository offerRepository;
     private final OrderRepository orderRepository;
     private final RiderRepository riderRepository;
+    private final ApplicationEventPublisher events;
 
     public enum Need { NOTHING, WAIT_FOR_ANSWER, RIDER }
 
@@ -91,6 +94,7 @@ public class OfferService {
         offer.setStatus(OfferStatus.ACCEPTED);
         order.setRiderId(riderId);
         order.setAssignedAt(Instant.now());
+        events.publishEvent(new OrderChangedEvent(orderId));
         return OfferResponse.from(offer, order);
     }
 
