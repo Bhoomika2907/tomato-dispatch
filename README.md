@@ -143,8 +143,8 @@ the orders are cancelled.
 | Orders with two riders | **0** | **0** |
 | Riders over capacity | 0 | 0 |
 | Server errors | 0 | 0 |
-| Half of the offers seen within | 0.9 s | 117 s |
-| Not finished in time | 0 | 88 |
+| Half of the offers seen within | 0.8 s | 133 s |
+| Not finished in time | 0 | 153 |
 
 ### Known limits
 

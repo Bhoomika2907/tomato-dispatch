@@ -160,3 +160,10 @@ files and ran the tests, and I approved each commit.
   so it would have taken over 3 minutes. The unit tests passed, but
   `scripts/test-offline-rider.sh`, which plays the whole story, failed.
 - **Fix:** both times now run together. The order moved after 129 seconds.
+- **What broke:** the simulator crashed at the end of a slow live run, because
+  rider threads were still changing a list while the final check read it.
+- **Fix:** it now takes a copy under a lock first. We tested it with runs that were
+  cut short on purpose, with about 70 unfinished orders each.
+- **Live result after the fix:** 300 orders and 100 riders gave no double
+  assignments and no server errors, but 153 orders were not finished in time.
+  The live server is still too slow for the full load.

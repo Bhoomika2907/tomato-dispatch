@@ -237,11 +237,15 @@ def disagrees(order_id):
     return status != 200 or order["rider_id"] not in winners[order_id]
 
 
-two_riders = [order_id for order_id, who in winners.items() if len(who) > 1]
+# Slow requests may still be running and changing these, so take a copy under the lock.
+with lock:
+    accepted = list(winners)
+    waits = sorted(offered_at[order_id] - ready_at[order_id] for order_id in offered_at if order_id in ready_at)
+    unfinished = set(ready_at) - delivered - cancelled
 with ThreadPoolExecutor(10) as pool:
-    wrong_rider = sum(pool.map(disagrees, winners))
-waits = sorted(offered_at[order_id] - ready_at[order_id] for order_id in offered_at if order_id in ready_at)
-unfinished = set(ready_at) - delivered - cancelled
+    wrong_rider = sum(pool.map(disagrees, accepted))
+with lock:
+    two_riders = [order_id for order_id, who in winners.items() if len(who) > 1]
 # Leave nothing behind for the server to keep working on. Orders already picked up stay as they are.
 with ThreadPoolExecutor(10) as pool:
     list(pool.map(lambda order_id: call("POST", f"/api/orders/{order_id}/status", restaurant_of[order_id],
