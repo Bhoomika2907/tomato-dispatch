@@ -14,6 +14,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.util.Locale;
 import java.util.UUID;
@@ -25,10 +26,15 @@ public class AuthService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final ProfileService profileService;
+    private final TransactionTemplate transactionTemplate;
 
     public AuthResponse register(RegisterRequest request) {
         if (request.role() == Role.ADMIN) {
             throw new ApiException(HttpStatus.FORBIDDEN, "FORBIDDEN", "Admin accounts cannot be self-registered");
+        }
+        if (request.role() == Role.RESTAURANT && request.location() == null) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "VALIDATION_FAILED", "A restaurant must send its location");
         }
         String email = normalize(request.email());
         if (userRepository.existsByEmail(email)) {
@@ -37,7 +43,10 @@ public class AuthService {
         User user = new User(request.name().trim(), email,
                 passwordEncoder.encode(request.password()), request.role());
         try {
-            user = userRepository.saveAndFlush(user);
+            transactionTemplate.executeWithoutResult(status -> {
+                userRepository.saveAndFlush(user);
+                profileService.createIfMissing(user, request.location());
+            });
         } catch (DataIntegrityViolationException ex) {
             throw emailTaken();
         }
