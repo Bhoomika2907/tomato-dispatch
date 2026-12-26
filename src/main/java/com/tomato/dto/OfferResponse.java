@@ -9,7 +9,7 @@ import java.time.Instant;
 import java.util.UUID;
 
 public record OfferResponse(
-        UUID id,
+        @JsonProperty("offer_id") UUID offerId,
         @JsonProperty("order_id") UUID orderId,
         @JsonProperty("rider_id") UUID riderId,
         OfferStatus status,

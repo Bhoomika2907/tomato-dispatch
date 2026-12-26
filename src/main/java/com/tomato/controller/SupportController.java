@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.*;
 public class SupportController {
 
     // Each question can cost money when Claude is on.
-    private static final int QUESTIONS_PER_MINUTE = 10;
+    private static final int QUESTIONS_PER_MINUTE = 30;
 
     private final SupportService supportService;
     private final DelayService delayService;

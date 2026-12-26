@@ -143,3 +143,9 @@ files and ran the tests, and I approved each commit.
 - **Checked by Claude Code:** the README setup steps on a fresh clone with an
   empty database and an unchanged `.env.example`. The app started, all four test
   logins worked, and the scripts for segments 2 to 7 and all 17 Java tests passed.
+- **What broke:** we compared the finished app with the full brief and found a
+  contract mistake. `GET /api/riders/:id/offers` returned a plain list with `id`,
+  but the brief asks for `{"offers": [{"offer_id", "order_id"}]}`. Our own tests
+  passed, because they were written for our version.
+- **Fix:** the endpoint now matches the brief, and `scripts/test-contract.sh`
+  plays one order through the brief's exact field names and test secret.

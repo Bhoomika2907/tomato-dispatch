@@ -33,7 +33,7 @@ offer_for() { # token rider_id order_id -> prints the offer id, waits up to 5 se
   local offer
   for i in $(seq 1 25); do
     offer=$(curl -s "$API/api/riders/$2/offers" -H "Authorization: Bearer $1" \
-      | jq -r --arg o "$3" '.[] | select(.order_id == $o) | .id')
+      | jq -r --arg o "$3" '.offers[] | select(.order_id == $o) | .offer_id')
     if [ -n "$offer" ]; then echo "$offer"; return; fi
     sleep 0.2
   done
@@ -41,7 +41,7 @@ offer_for() { # token rider_id order_id -> prints the offer id, waits up to 5 se
 }
 
 open_offers() { # token rider_id
-  curl -s "$API/api/riders/$2/offers" -H "Authorization: Bearer $1" | jq 'length'
+  curl -s "$API/api/riders/$2/offers" -H "Authorization: Bearer $1" | jq '.offers | length'
 }
 
 # Send a signed event that changes nothing, to check SECRET before the real tests.

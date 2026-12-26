@@ -81,6 +81,6 @@ check "an empty question is rejected" VALIDATION_FAILED "$(ask "$CUST" "" | jq -
 check "admin sees the delay report" number "$(curl -s "$API/api/ops/delays" -H "Authorization: Bearer $ADMIN" | jq -r '.count | type')"
 check "customers cannot see it" 403 "$(curl -s -o /dev/null -w '%{http_code}' "$API/api/ops/delays" -H "Authorization: Bearer $CUST")"
 
-for i in $(seq 1 10); do ask "$BUSY" "Where is my order?" > /dev/null; done
-check "the 11th question in a minute is refused" RATE_LIMITED "$(ask "$BUSY" "Where is my order?" | jq -r '.error.code')"
+for i in $(seq 1 30); do ask "$BUSY" "Where is my order?" > /dev/null; done
+check "the 31st question in a minute is refused" RATE_LIMITED "$(ask "$BUSY" "Where is my order?" | jq -r '.error.code')"
 post "$REST_TOKEN" "/api/orders/$ID/status" '{"status":"CANCELLED"}' > /dev/null

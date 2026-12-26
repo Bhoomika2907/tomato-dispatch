@@ -43,7 +43,7 @@ Open http://localhost:8080/docs. Flyway creates the tables on the first start.
 | Name | Needed | Meaning |
 |---|---|---|
 | `JWT_SECRET` | yes | Signs login tokens. At least 32 characters. |
-| `PAYMENT_WEBHOOK_SECRET` | yes | Shared with the payment provider, to check signatures |
+| `PAYMENT_WEBHOOK_SECRET` | yes | Shared with the payment provider, to check signatures. The brief's test secret is `whsec_aiopen_r2_test`. |
 | `SEED_PASSWORD` | no | Password of the test logins below. Empty means they are not created. |
 | `EVAL_ENABLED` | no | `true` turns on `POST /api/eval/actors`. Off by default. |
 | `ANTHROPIC_API_KEY` | no | Lets Claude choose the support tools. Without it, keyword rules do. |
@@ -87,7 +87,7 @@ curl -s localhost:8080/api/eval/actors -H 'Content-Type: application/json' \
 | `GET /api/orders/{id}/track` (live feed, SSE) | People in the order, admin |
 | `POST /api/payments/webhook` | Payment provider, checked by signature |
 | `POST /api/riders/{id}/location` | That rider |
-| `GET /api/riders/{id}/offers` | That rider |
+| `GET /api/riders/{id}/offers` returns `{"offers": [{"offer_id", "order_id", ...}]}` | That rider |
 | `POST /api/riders/{id}/offers/{offerId}/accept` | That rider |
 | `POST /api/support/ask` | Customer, own orders only |
 | `GET /api/ops/delays` | Admin |
@@ -126,6 +126,7 @@ curl -N localhost:8080/api/orders/ORDER_ID/track -H "Authorization: Bearer TOKEN
 
 ```bash
 ./mvnw test                       # Java tests. Needs Postgres, Redis and .env
+bash scripts/test-contract.sh     # one order through the exact contract in the brief
 bash scripts/test-segment5.sh     # needs the running app. Also 2, 3, 4, 6 and 7
 python3 scripts/simulate.py       # 300 orders, 100 riders, 2 minutes
 ```

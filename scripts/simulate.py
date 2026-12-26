@@ -123,7 +123,7 @@ def place_order(number):
 
 
 def accept(rider, offer):
-    status, reply = call("POST", f"/api/riders/{rider['id']}/offers/{offer['id']}/accept", rider["token"], {})
+    status, reply = call("POST", f"/api/riders/{rider['id']}/offers/{offer['offer_id']}/accept", rider["token"], {})
     with lock:
         if status == 200:
             winners[offer["order_id"]].add(rider["id"])
@@ -157,14 +157,14 @@ def ride(rider):
             place = {key: place[key] + random.uniform(-0.0005, 0.0005) for key in place}
             call("POST", f"/api/riders/{rider['id']}/location", rider["token"], place)
             last_ping = time.time()
-        status, offers = call("GET", f"/api/riders/{rider['id']}/offers", rider["token"])
-        for offer in offers if status == 200 else []:
+        status, reply = call("GET", f"/api/riders/{rider['id']}/offers", rider["token"])
+        for offer in reply["offers"] if status == 200 else []:
             order_id = offer["order_id"]
             with lock:
                 offered_at.setdefault(order_id, time.time())
-            if offer["id"] in seen:
+            if offer["offer_id"] in seen:
                 continue
-            seen.add(offer["id"])
+            seen.add(offer["offer_id"])
             if order_id not in ignored and random.random() < 0.1:
                 with lock:
                     ignored.add(order_id)

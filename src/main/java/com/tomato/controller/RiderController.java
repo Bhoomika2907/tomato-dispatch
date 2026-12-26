@@ -4,6 +4,7 @@ import com.tomato.dispatch.OfferService;
 import com.tomato.dto.GeoPoint;
 import com.tomato.dto.NearbyRider;
 import com.tomato.dto.OfferResponse;
+import com.tomato.dto.OffersResponse;
 import com.tomato.dto.RiderLocation;
 import com.tomato.exception.ApiException;
 import com.tomato.service.RiderLocationService;
@@ -41,8 +42,8 @@ public class RiderController {
 
     @GetMapping("/{id}/offers")
     @PreAuthorize("hasRole('RIDER') and principal.id().toString() == #p0.toString()")
-    public List<OfferResponse> offers(@PathVariable("id") UUID id) {
-        return offerService.findOpen(id);
+    public OffersResponse offers(@PathVariable("id") UUID id) {
+        return new OffersResponse(offerService.findOpen(id));
     }
 
     @PostMapping("/{id}/offers/{offerId}/accept")
