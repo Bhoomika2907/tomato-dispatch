@@ -32,3 +32,41 @@ this log from our work, and I checked it.
 - **Fix:** the script was using a placeholder address. I used my real Render URL.
 - **Decision:** Neon for Postgres instead of Render's free database, which
   expires after 30 days, before the 31 January requirement.
+
+## Change of tool from Segment 4
+For segments 1 to 3 I copied code from a Claude chat and ran it myself. From
+Segment 4 I used Claude Code, which works inside the project. It edited the
+files and ran the tests, and I approved each commit.
+
+## Segment 4: rider locations
+- **AI helped with:** the Redis scripts, the location endpoints, the 60 second
+  offline rule and the test script.
+- **Checked by Claude Code:** `scripts/test-segment4.sh`, 11 of 11 passed on my
+  Mac. The scripts for segments 2 and 3 still passed.
+- **What nearly went wrong:** `git add .` would have put my planning PDF in the
+  public repo.
+- **Fix:** I had `*.pdf` added to `.gitignore`.
+- **Decision:** locations live only in Redis, because only the latest position
+  matters and riders ping every 5 seconds.
+- **Known limit:** the search takes the nearest riders first and then drops
+  offline ones, so a rider who just went silent can use up a place for up to
+  about 10 seconds.
+
+## Segment 5: dispatch
+- **AI helped with:** the Redis queue, the background worker, the offer and
+  accept logic, the `offers` table and the test script.
+- **Checked by Claude Code:** `scripts/test-segment5.sh`, 16 of 16 passed on
+  three servers sharing one database. A separate race test with 110 orders, 60
+  riders and 2 servers gave 100 accepted, 10 cancelled and no double
+  assignments. An offer usually came 0.7 seconds after READY.
+- **What broke:** the test counted 16 successful accepts instead of 20.
+- **Fix:** the bug was in the test script. Two loops wrote to the same file and
+  their lines ran together. Each result is now written in one step.
+- **Changed from the plan:** the plan tried several riders in one transaction,
+  which could cause a deadlock. Now each transaction locks the order first and
+  then at most one rider.
+- **Decision:** the rider's slot is reserved when the offer is made, so an
+  accept cannot fail because the rider became full.
+- **Known limit:** when no riders are online the worker rests, to save database
+  hours. An expired offer is then cleaned up when a rider comes online, but
+  accepting it late is still refused.
