@@ -1,8 +1,9 @@
 # AI usage log
 
-I used Claude for planning, writing code and debugging. I created the project,
-added and ran the code, tested it and deployed it myself. Claude also drafted
-this log from our work, and I checked it.
+I used Claude for planning, writing code and debugging. For segments 1 to 3 I
+created the project, added and ran the code, tested it and deployed it myself.
+From Segment 4 I used Claude Code, which edits and tests inside the project.
+Claude also drafted this log from our work, and I checked it.
 
 ## Segment 1: setup and auth
 - **AI helped with:** the project plan, JWT login, roles and the error format.
@@ -43,6 +44,11 @@ files and ran the tests, and I approved each commit.
   offline rule and the test script.
 - **Checked by Claude Code:** `scripts/test-segment4.sh`, 11 of 11 passed on my
   Mac. The scripts for segments 2 and 3 still passed.
+- **I checked:** the same script against the live Render link, 11 of 11 passed.
+- **What broke:** my first live run failed, because I ran the command with the
+  placeholder password still in it.
+- **Fix:** I used the real value. The test scripts for segments 4 and 5 now stop
+  with a clear message if the password or secret is wrong.
 - **What nearly went wrong:** `git add .` would have put my planning PDF in the
   public repo.
 - **Fix:** I had `*.pdf` added to `.gitignore`.
@@ -59,6 +65,7 @@ files and ran the tests, and I approved each commit.
   three servers sharing one database. A separate race test with 110 orders, 60
   riders and 2 servers gave 100 accepted, 10 cancelled and no double
   assignments. An offer usually came 0.7 seconds after READY.
+- **I checked:** the same script against the live Render link, 16 of 16 passed.
 - **What broke:** the test counted 16 successful accepts instead of 20.
 - **Fix:** the bug was in the test script. Two loops wrote to the same file and
   their lines ran together. Each result is now written in one step.

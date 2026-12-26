@@ -27,6 +27,9 @@ B=$(echo "$ACTORS" | jq -r '.riders[1].id'); B_TOKEN=$(echo "$ACTORS" | jq -r '.
 C=$(echo "$ACTORS" | jq -r '.riders[2].id'); C_TOKEN=$(echo "$ACTORS" | jq -r '.riders[2].token')
 ADMIN=$(curl -s "$API/api/auth/login" -H "$JSON" \
   -d "{\"email\":\"admin@tomato.test\",\"password\":\"$PASSWORD\"}" | jq -r '.token')
+if [ -z "$ADMIN" ] || [ "$ADMIN" = null ]; then
+  echo "STOP  Admin login failed at $API. Check PASSWORD."; exit 1
+fi
 
 check "new eval riders start online" 3 "$(nearby 5 | jq 'length')"
 

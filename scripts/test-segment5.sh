@@ -44,6 +44,15 @@ open_offers() { # token rider_id
   curl -s "$API/api/riders/$2/offers" -H "Authorization: Bearer $1" | jq 'length'
 }
 
+# Send a signed event that changes nothing, to check SECRET before the real tests.
+PROBE="{\"id\":\"probe-$RUN\",\"type\":\"test.probe\"}"
+NOW=$(date +%s)
+SIG=$(printf '%s' "$NOW.$PROBE" | openssl dgst -sha256 -hmac "$SECRET" | sed 's/^.* //')
+CODE=$(curl -s -o /dev/null -w '%{http_code}' "$API/api/payments/webhook" -H "$JSON" -H "X-Signature: t=$NOW,v1=$SIG" -d "$PROBE")
+if [ "$CODE" != 200 ]; then
+  echo "STOP  Payment signature refused at $API (HTTP $CODE). Check SECRET."; exit 1
+fi
+
 # A random empty area with 2 riders who can carry 1 order each.
 LAT=$((10 + RANDOM % 20)); LNG=$((40 + RANDOM % 25))
 ACTORS=$(curl -s "$API/api/eval/actors" -H "$JSON" \
