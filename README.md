@@ -116,6 +116,7 @@ curl -N localhost:8080/api/orders/ORDER_ID/track -H "Authorization: Bearer TOKEN
 | Payment webhook with signature and replay protection | Done | `scripts/test-segment3.sh` |
 | Rider locations, nearest rider, offline after 60 s | Done | `scripts/test-segment4.sh` |
 | Dispatch with offers, 30 s timeout, no double assignment | Done | `scripts/test-segment5.sh`, `DispatchRaceTest`, `scripts/simulate.py` |
+| A rider who goes offline before pickup loses the order after about 2 minutes, and it goes to someone else | Done | `scripts/test-offline-rider.sh`, `OfflineRiderWatcherTest` |
 | Live tracking and arrival time | Done | `scripts/test-segment6.sh`, `EtaCalculatorTest` |
 | AI support and delay reasons | Done. Not yet tested with a real Claude key, only with a fake server. | `scripts/test-segment7.sh`, `DelayRulesTest` |
 | Bonus: rate limiting | Done | `scripts/test-segment7.sh` |
@@ -127,6 +128,7 @@ curl -N localhost:8080/api/orders/ORDER_ID/track -H "Authorization: Bearer TOKEN
 ```bash
 ./mvnw test                       # Java tests. Needs Postgres, Redis and .env
 bash scripts/test-contract.sh     # one order through the exact contract in the brief
+bash scripts/test-offline-rider.sh # a rider disappears. Takes about 2 minutes
 bash scripts/test-segment5.sh     # needs the running app. Also 2, 3, 4, 6 and 7
 python3 scripts/simulate.py       # 300 orders, 100 riders, 2 minutes
 ```
@@ -148,6 +150,8 @@ the orders are cancelled.
 
 - **The free server is too small for the full simulation.** It stays correct but becomes slow, because
   a tenth of a processor cannot serve 100 riders at once.
+- If a rider goes offline **after** pickup, the order stays with them, because they have the food.
+  An operator would have to step in.
 - Item prices come from the customer's request, because there is no menu API.
 - The arrival time uses straight-line distance x 1.3 at 25 km/h. It does not know about traffic.
 - A browser's `EventSource` cannot send the login header. Use `fetch` or `curl` for the live feed.

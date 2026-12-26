@@ -115,6 +115,11 @@ Three layers protect the rule "one order, one rider":
 **Late accepts:** the check uses the database clock after taking the lock, so all servers agree. A late
 rider gets `409 OFFER_EXPIRED`.
 
+**A rider disappears after accepting:** every 10 seconds a watcher looks at the orders waiting for pickup.
+If the rider has been silent for about 2 minutes, it locks the order, frees the slot and puts the order back
+in the queue. If the rider picks it up at the same moment, only one of the two wins the lock. The second
+minute is counted in the app's memory, so losing the Redis data does not take orders away from riders.
+
 **Crashes:** a claimed job is hidden, not deleted, so it returns after 15 seconds. Every 30 seconds the
 worker also puts READY orders without a rider back in the queue, in case Redis lost them.
 
@@ -215,6 +220,7 @@ A delay reason comes from fixed time limits per stage, for example 20 minutes of
 | Redis sorted set as the queue, not Kafka | One tool for map, queue and Pub/Sub | We wrote claiming and recovery ourselves |
 | Slot reserved at the offer, not at the accept | An accept can never fail because the rider became full | A slot is blocked for up to 30 s by a rider who ignores the offer |
 | One transaction per rider tried | No deadlocks | More database trips when many riders are full |
+| An order is taken back after 2 silent minutes | A short loss of signal should not cost a rider the order | The food waits up to about 2 minutes longer |
 | One offer at a time, nearest first | Simple and fair to the customer | Each ignored offer costs 30 s |
 | SSE, not WebSocket | Updates go one way, over normal HTTP | Browser `EventSource` cannot send our login header |
 | Java writes the support answers, not Claude | Facts always come from the database | Answers sound less natural |

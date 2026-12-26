@@ -145,6 +145,42 @@ class DispatchRaceTest {
     }
 
     @Test
+    void anOrderTakenBackGoesToANewRiderAndFreesTheSlotOnce() throws Exception {
+        List<UUID> two = riders(2, 2);
+        UUID gone = two.get(0);
+        offer(readyOrder(), gone); // a second offer, whose slot must stay reserved
+        UUID order = readyOrder();
+        UUID first = offer(order, gone);
+        accept(gone, first);
+
+        List<Boolean> taken = atTheSameTime(20, i -> offerService.takeBack(order, gone));
+
+        assertEquals(1, taken.stream().filter(done -> done).count());
+        assertEquals(1, load(gone));
+        assertEquals("OFFER_EXPIRED", accept(gone, first));
+        assertEquals("ACCEPTED", accept(two.get(1), offer(order, two.get(1))));
+        assertEquals(two.get(1), orderRepository.findById(order).orElseThrow().getRiderId());
+    }
+
+    @Test
+    void pickupAndTakeBackTogetherHaveOneWinner() throws Exception {
+        for (int round = 0; round < 10; round++) {
+            UUID rider = riders(1, 1).getFirst();
+            UUID order = readyOrder();
+            accept(rider, offer(order, rider));
+
+            List<Boolean> won = atTheSameTime(2, i -> i == 0 ? pickUp(rider, order) : offerService.takeBack(order, rider));
+
+            assertEquals(1, won.stream().filter(done -> done).count());
+            assertEquals(won.get(0) ? 1 : 0, load(rider));
+            if (won.get(0)) { // A picked up order cannot be cancelled, so finish it.
+                orderService.changeStatus(new AuthUser(rider, Role.RIDER), order, OrderStatus.DELIVERED);
+                orders.remove(order);
+            }
+        }
+    }
+
+    @Test
     void twentyIdenticalOrdersCreateOne() throws Exception {
         String key = UUID.randomUUID().toString();
         List<UUID> ids = atTheSameTime(20, i -> orderService.create(customer, key, body()).order().id());
@@ -183,6 +219,15 @@ class DispatchRaceTest {
             return offerService.accept(rider, offer).status().name();
         } catch (ApiException ex) {
             return ex.getCode();
+        }
+    }
+
+    private boolean pickUp(UUID rider, UUID order) {
+        try {
+            orderService.changeStatus(new AuthUser(rider, Role.RIDER), order, OrderStatus.PICKED_UP);
+            return true;
+        } catch (ApiException ex) {
+            return false;
         }
     }
 

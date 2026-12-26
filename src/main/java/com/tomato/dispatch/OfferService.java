@@ -98,6 +98,23 @@ public class OfferService {
         return OfferResponse.from(offer, order);
     }
 
+    // The rider went offline before pickup, so the order needs a new rider.
+    // Returns false if the rider picked it up, or it changed, just before we got the lock.
+    @Transactional
+    public boolean takeBack(UUID orderId, UUID riderId) {
+        Order order = orderRepository.findForUpdate(orderId).orElse(null);
+        if (order == null || order.getStatus() != OrderStatus.READY || !riderId.equals(order.getRiderId())) {
+            return false;
+        }
+        order.setRiderId(null);
+        order.setAssignedAt(null);
+        offerRepository.findByOrderIdAndStatus(orderId, OfferStatus.ACCEPTED)
+                .ifPresent(offer -> close(offer, OfferStatus.EXPIRED));
+        events.publishEvent(new OrderChangedEvent(orderId));
+        events.publishEvent(new OrderReadyEvent(orderId)); // Back into the dispatch queue.
+        return true;
+    }
+
     // Called while cancelling an order. The caller already holds the order lock.
     @Transactional
     public void cancelOpenOffer(UUID orderId) {

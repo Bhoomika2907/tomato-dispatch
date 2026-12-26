@@ -8,12 +8,15 @@ import java.util.regex.Pattern;
 final class KeywordToolPicker {
 
     private static final Pattern DELAY = words(
-            "late|delay(ed|s)?|slow|stuck|(so|too) long|long time|taking|still (waiting|not)|not arrived|hasn'?t arrived");
+            "late|delay(ed|s)?|slow|stuck|(so|too) long|long time|taking|still (waiting|not)|not arrived|hasn['’]?t (arrived|come)");
     private static final Pattern STATUS = words(
-            "where|status|when|arriv(e|es|ed|ing|al)|eta|track(ing)?|how (long|far)|on (its|the) way|delivered|picked up");
+            "where|status|when|arriv(e|es|ed|ing|al)|eta|track(ing)?|how (long|far)|on (its|the) way|delivered|picked (it )?up"
+                    + "|rider|driver|delivery (boy|guy|person|partner)|near(by)?|how close|coming|here yet"
+                    + "|ready|cook(ed|ing)|prepar(ed|ing)|accepted|cancelled|update|progress|happening");
     // Things we have no tool for. Better to say "I don't know" than to answer a different question.
     private static final Pattern OTHER = words(
-            "refund(ed|s)?|cancel(led)?|charged|payment|money|price|cost|change|address|coupon|discount|menu|allerg(y|ic|ies)");
+            "refund(ed|s)?|cancel|charged|payment|money|price|cost|change|address|coupon|discount|menu|allerg(y|ic|ies)"
+                    + "|call|phone|contact|tip|rude|complain(t|ing)?|cold|spilled|wrong (item|food|order)");
 
     private KeywordToolPicker() {
     }

@@ -149,3 +149,14 @@ files and ran the tests, and I approved each commit.
   passed, because they were written for our version.
 - **Fix:** the endpoint now matches the brief, and `scripts/test-contract.sh`
   plays one order through the brief's exact field names and test secret.
+
+## After the review
+- **What the review found:** an order was stuck forever if its rider accepted and
+  then went offline, and support said "I don't know" to simple questions such as
+  "is the rider nearby?".
+- **AI helped with:** `OfflineRiderWatcher`, which gives the order to another rider
+  after about 2 minutes, more everyday words for the support rules, and new tests.
+- **What broke:** in the first version two waiting times ran one after the other,
+  so it would have taken over 3 minutes. The unit tests passed, but
+  `scripts/test-offline-rider.sh`, which plays the whole story, failed.
+- **Fix:** both times now run together. The order moved after 129 seconds.

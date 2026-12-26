@@ -39,4 +39,11 @@ public interface OrderRepository extends JpaRepository<Order, UUID> {
 
     @Query("select o.id from Order o where o.status = com.tomato.entity.OrderStatus.READY and o.riderId is null")
     List<UUID> findIdsWaitingForRider();
+
+    @Query("""
+            select o from Order o
+            where o.status = com.tomato.entity.OrderStatus.READY
+              and o.riderId is not null and o.assignedAt is not null
+            """)
+    List<Order> findWaitingForPickup();
 }
