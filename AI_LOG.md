@@ -137,3 +137,9 @@ files and ran the tests, and I approved each commit.
 - **Fix:** the logic was right, so the full load needs a bigger server. We also
   made orders older than an hour retry only every 10 minutes, and the simulator
   now cancels what it leaves behind.
+
+## Segment 9: documents
+- **AI helped with:** writing `README.md` and `ARCHITECTURE.md` from the code.
+- **Checked by Claude Code:** the README setup steps on a fresh clone with an
+  empty database and an unchanged `.env.example`. The app started, all four test
+  logins worked, and the scripts for segments 2 to 7 and all 17 Java tests passed.
