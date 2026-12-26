@@ -91,3 +91,22 @@ files and ran the tests, and I approved each commit.
   changes, and every 15 seconds in case a Pub/Sub message was lost.
 - **Known limit:** the arrival time is an estimate from straight-line distance,
   1.3 times longer for roads, at 25 km/h. It does not know about traffic.
+
+## Segment 7: AI support, delay reasons and rate limiting
+- **AI helped with:** the support endpoint, the delay rules, the delay report for
+  admins, the rate limits, unit tests and the test script.
+- **How AI is used in the product:** Claude reads the customer's question and
+  chooses a tool, `get_order_status` or `get_delay_reason`. Java runs the tool on
+  the database and writes the answer. Claude never sees order data and never
+  writes facts, so it cannot invent a status.
+- **Checked by Claude Code:** `scripts/test-segment7.sh`, 13 of 13 passed on my
+  Mac, with the keyword rules and with a fake Claude server. The scripts for
+  segments 2 to 6 still passed. It has not been tested with the real Claude API.
+- **What broke:** with the Claude library and heavy load, the app used 523 MB of
+  memory. Render's free plan stops an app at 512 MB.
+- **Fix:** a smaller Java heap and a lighter compiler mode in the `Dockerfile`.
+  The same load then used 400 MB, and dispatch was as fast as before.
+- **Decision:** without an API key, or if Claude fails, simple keyword rules
+  choose the tool, so support always answers.
+- **Known limit:** the rate limit counts per clock window, so a user can send up
+  to twice the limit around the moment the window restarts.

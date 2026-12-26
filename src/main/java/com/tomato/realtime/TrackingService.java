@@ -111,7 +111,7 @@ public class TrackingService {
         });
     }
 
-    private TrackingUpdate currentState(OrderResponse order) {
+    public TrackingUpdate currentState(OrderResponse order) {
         RiderLocation rider = order.riderId() == null || isFinal(order.status())
                 ? null
                 : locationService.find(order.riderId()).orElse(null);

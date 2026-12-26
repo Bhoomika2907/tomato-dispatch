@@ -5,6 +5,7 @@ import com.tomato.dto.LoginRequest;
 import com.tomato.dto.RegisterRequest;
 import com.tomato.dto.UserResponse;
 import com.tomato.security.AuthUser;
+import com.tomato.security.RateLimiter;
 import com.tomato.service.AuthService;
 import io.swagger.v3.oas.annotations.Parameter;
 import jakarta.validation.Valid;
@@ -18,7 +19,11 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 public class AuthController {
 
+    // Slows down password guessing on one account.
+    private static final int LOGINS_PER_MINUTE = 30;
+
     private final AuthService authService;
+    private final RateLimiter rateLimiter;
 
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
@@ -28,6 +33,7 @@ public class AuthController {
 
     @PostMapping("/login")
     public AuthResponse login(@Valid @RequestBody LoginRequest request) {
+        rateLimiter.check("login", request.email().trim().toLowerCase(), LOGINS_PER_MINUTE);
         return authService.login(request);
     }
 

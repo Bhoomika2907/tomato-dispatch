@@ -17,6 +17,8 @@ public interface OfferRepository extends JpaRepository<Offer, UUID> {
 
     Optional<Offer> findByOrderIdAndStatus(UUID orderId, OfferStatus status);
 
+    long countByOrderId(UUID orderId);
+
     @Query("select o.orderId from Offer o where o.id = :id and o.riderId = :riderId")
     Optional<UUID> findOrderId(@Param("id") UUID id, @Param("riderId") UUID riderId);
 
