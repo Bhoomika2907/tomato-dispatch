@@ -1,5 +1,7 @@
 package com.tomato.service;
 
+import com.tomato.dispatch.OfferService;
+import com.tomato.dispatch.OrderReadyEvent;
 import com.tomato.dto.CreateOrderRequest;
 import com.tomato.dto.GeoPoint;
 import com.tomato.dto.OrderResponse;
@@ -11,6 +13,7 @@ import com.tomato.repository.RestaurantRepository;
 import com.tomato.repository.RiderRepository;
 import com.tomato.security.AuthUser;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -38,6 +41,8 @@ public class OrderService {
     private final RestaurantRepository restaurantRepository;
     private final RiderRepository riderRepository;
     private final TransactionTemplate transactionTemplate;
+    private final OfferService offerService;
+    private final ApplicationEventPublisher events;
 
     public CreateResult create(AuthUser customer, String idempotencyKey, CreateOrderRequest request) {
         if (idempotencyKey.isBlank() || idempotencyKey.length() > 100) {
@@ -90,9 +95,15 @@ public class OrderService {
         if (finished && order.getRiderId() != null) {
             riderRepository.releaseSlot(order.getRiderId());
         }
+        if (target == OrderStatus.CANCELLED) {
+            offerService.cancelOpenOffer(orderId);
+        }
 
         order.moveTo(target);
         orderEventRepository.save(new OrderEvent(orderId, current, target, actor.id(), actor.role().name()));
+        if (target == OrderStatus.READY) {
+            events.publishEvent(new OrderReadyEvent(orderId));
+        }
         return OrderResponse.from(order);
     }
 

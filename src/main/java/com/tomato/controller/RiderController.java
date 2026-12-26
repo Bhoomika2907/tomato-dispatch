@@ -1,7 +1,9 @@
 package com.tomato.controller;
 
+import com.tomato.dispatch.OfferService;
 import com.tomato.dto.GeoPoint;
 import com.tomato.dto.NearbyRider;
+import com.tomato.dto.OfferResponse;
 import com.tomato.dto.RiderLocation;
 import com.tomato.exception.ApiException;
 import com.tomato.service.RiderLocationService;
@@ -22,6 +24,7 @@ public class RiderController {
     private static final int MAX_NEARBY = 50;
 
     private final RiderLocationService locationService;
+    private final OfferService offerService;
 
     @PostMapping("/{id}/location")
     @PreAuthorize("hasRole('RIDER') and principal.id().toString() == #p0.toString()")
@@ -34,6 +37,18 @@ public class RiderController {
     public RiderLocation getLocation(@PathVariable("id") UUID id) {
         return locationService.find(id)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "RIDER_OFFLINE", "Rider is offline"));
+    }
+
+    @GetMapping("/{id}/offers")
+    @PreAuthorize("hasRole('RIDER') and principal.id().toString() == #p0.toString()")
+    public List<OfferResponse> offers(@PathVariable("id") UUID id) {
+        return offerService.findOpen(id);
+    }
+
+    @PostMapping("/{id}/offers/{offerId}/accept")
+    @PreAuthorize("hasRole('RIDER') and principal.id().toString() == #p0.toString()")
+    public OfferResponse accept(@PathVariable("id") UUID id, @PathVariable("offerId") UUID offerId) {
+        return offerService.accept(id, offerId);
     }
 
     @GetMapping("/nearby")

@@ -64,6 +64,11 @@ public class RiderLocationService {
         return riders;
     }
 
+    public boolean isAnyoneOnline() {
+        Long count = redis.opsForZSet().zCard(KEYS.get(1));
+        return count != null && count > 0;
+    }
+
     @Scheduled(fixedDelay = 10_000)
     public void removeOfflineRiders() {
         Long removed = redis.execute(REMOVE_OFFLINE, KEYS, OFFLINE_AFTER_SECONDS);
