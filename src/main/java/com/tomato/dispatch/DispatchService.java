@@ -72,8 +72,9 @@ public class DispatchService {
     }
 
     // Retry every 2 seconds at first, then more slowly, up to every 30 seconds.
+    // After an hour, every 10 minutes, so forgotten orders do not slow down new ones.
     private Duration retryDelay(Instant readyAt) {
         long waited = Duration.between(readyAt, Instant.now()).toSeconds();
-        return Duration.ofSeconds(Math.clamp(waited / 10, 2, 30));
+        return waited > 3600 ? Duration.ofMinutes(10) : Duration.ofSeconds(Math.clamp(waited / 10, 2, 30));
     }
 }

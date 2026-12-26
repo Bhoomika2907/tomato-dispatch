@@ -110,3 +110,30 @@ files and ran the tests, and I approved each commit.
   choose the tool, so support always answers.
 - **Known limit:** the rate limit counts per clock window, so a user can send up
   to twice the limit around the moment the window restarts.
+
+## Segment 8: race tests and simulator
+- **AI helped with:** `DispatchRaceTest`, which runs up to 20 threads at the same
+  instant against the real Postgres and Redis, and `scripts/simulate.py`.
+- **Checked by Claude Code:** the full simulation on my Mac with Render's memory
+  settings: 300 orders and 100 riders in 2 minutes. 285 delivered, 15 cancelled,
+  no double assignments, no rider over capacity, 394 MB of memory. All 17 Java
+  tests passed.
+- **Do the tests really catch bugs?** We removed the row lock in a copy of the
+  project. The race test failed, and the unique index in Postgres still refused
+  the second offer. So both safety layers work.
+- **What broke:** the first version of the simulator could count a cancelled
+  order as still carried, and report a rider over capacity by mistake.
+- **Fix:** it now ignores orders that are being cancelled.
+- **Decision:** everything now runs on Java 21, the same version as on Render.
+  Before this my Mac used Java 27.
+- **I checked:** the simulator against the live Render link. With 40 orders and
+  20 riders, all 5 checks passed. With 300 orders and 100 riders there were no
+  double assignments and no server errors, but offers took about 2 minutes and
+  88 orders were not finished in time.
+- **Why:** Render's free plan gives a tenth of a processor. We measured the cost
+  of each request: 100 riders asking for offers and sending locations use about
+  all of that by themselves. On my Mac the same load gives an offer in about a
+  second.
+- **Fix:** the logic was right, so the full load needs a bigger server. We also
+  made orders older than an hour retry only every 10 minutes, and the simulator
+  now cancels what it leaves behind.
